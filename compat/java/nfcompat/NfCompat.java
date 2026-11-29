@@ -83,6 +83,11 @@ public final class NfCompat {
         bus.post(new RegisterEvent(Registries.TRIGGER_TYPE));
         bus.post(new RegisterEvent(Registries.PARTICLE_TYPE));
         bus.post(new RegisterEvent(Registries.MENU));
+        // Типы и сериализаторы рецептов: аддоны (ExtendedAE и др.) регистрируют их
+        // через RegisterEvent, как на NeoForge. Без этих двух постингов их рецепты
+        // молча не существуют.
+        bus.post(new RegisterEvent(Registries.RECIPE_TYPE));
+        bus.post(new RegisterEvent(Registries.RECIPE_SERIALIZER));
         bus.post(new RegisterEvent(Registries.CHUNK_GENERATOR));
         bus.post(new RegisterEvent(Registries.VILLAGER_PROFESSION));
         bus.post(new RegisterEvent(Registries.POINT_OF_INTEREST_TYPE));
