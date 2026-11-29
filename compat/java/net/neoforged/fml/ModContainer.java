@@ -77,6 +77,11 @@ public class ModContainer {
         return modInfo;
     }
 
+    /** Человеческое имя мода, как в NeoForge (из `fabric.mod.json`/`neoforge.mods.toml`). */
+    public String getDisplayName() {
+        return modInfo.getDisplayName();
+    }
+
     public IEventBus getEventBus() {
         return eventBus;
     }

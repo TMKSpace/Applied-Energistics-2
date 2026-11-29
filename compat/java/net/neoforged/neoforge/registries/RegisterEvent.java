@@ -26,6 +26,15 @@ public class RegisterEvent extends Event implements IModBusEvent {
     }
 
     /**
+     * Реестр, который наполняется этим событием (NeoForge-овская перегрузка без аргумента).
+     * В NeoForge возвращает `Registry<?>`; конкретный тип даёт {@link #getRegistry(ResourceKey)}.
+     */
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public Registry<?> getRegistry() {
+        return this.getRegistry((ResourceKey) this.registryKey);
+    }
+
+    /**
      * NeoForge'вская форма регистрации элемента датапак-реестра вместе с его кодеком.
      * У нас датапак-реестры не наполняются этим путём, поэтому вызов принимается
      * и ничего не делает — соответствующие записи должны приходить из данных.

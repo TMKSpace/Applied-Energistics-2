@@ -14,6 +14,11 @@ import net.minecraft.world.level.block.Block;
 
 public class DeferredBlock<T extends Block> extends DeferredHolder<Block, T> implements ItemLike {
 
+    /** Стек предмета-блока из одного элемента (NeoForge-овский `toStack()`). */
+    public ItemStack toStack() {
+        return toStack(1);
+    }
+
     /** Стек предмета-блока заданного размера. */
     public ItemStack toStack(int count) {
         ItemStack stack = asItem().getDefaultInstance();
