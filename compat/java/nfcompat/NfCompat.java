@@ -61,6 +61,9 @@ public final class NfCompat {
         //      ДО первых событий (в момент построения мода). Обычно вызов уже сделан
         //      точками входа (NfCompatClient/NfCompatServer) — здесь он идемпотентно
         //      доигрывается для тех, кто пришёл другим путём.
+        // 0.0.1 Чужие @Mod-классы: на NeoForge загрузчик создаёт их ДО регистраций,
+        //       иначе аддон не успевает подписаться на RegisterEvent (см. ModClassDiscovery).
+        nfcompat.event.ModClassDiscovery.install();
         nfcompat.event.AutoEventSubscriber.install();
 
         // 0. Конфиги. Значения уже прочитаны: ForgeConfigAPIPort читает файл прямо
