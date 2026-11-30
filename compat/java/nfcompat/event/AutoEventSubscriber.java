@@ -103,7 +103,10 @@ public final class AutoEventSubscriber {
     public static final String ENABLED_PROPERTY = "nfcompat.autoEventSubscriber";
 
     public static synchronized void install() {
-        if (!Boolean.getBoolean(ENABLED_PROPERTY)) {
+        // По умолчанию ВКЛЮЧЕНО: NeoForge-аддоны вешают конфиг/события через
+        // @EventBusSubscriber (ExtendedAE без этого падает на null в конфиге).
+        // Отключается флагом -Dnfcompat.autoEventSubscriber=false.
+        if (!Boolean.parseBoolean(System.getProperty(ENABLED_PROPERTY, "true"))) {
             LOG.debug("[nfcompat] автоподписка @EventBusSubscriber выключена (включить: -D{}=true)",
                     ENABLED_PROPERTY);
             return;
