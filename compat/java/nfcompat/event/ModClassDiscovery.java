@@ -78,6 +78,21 @@ public final class ModClassDiscovery {
             return;
         }
 
+        // Моды, у которых есть СВОИ Fabric-entrypoints, трогать нельзя: universal-jar
+        // (например Controlify) содержит и fabric-, и neoforge-бутстрап, и neoforge-ный
+        // помечен @Mod. Создав его на Fabric, мы заставляем мод использовать NeoForge-слой
+        // (Controlify так выставлял NeoforgePlatformMainImpl и падал на FMLPaths).
+        Set<String> fabricMods = new HashSet<>();
+        for (String stage : List.of("main", "client", "server")) {
+            try {
+                for (var container : loader.getEntrypointContainers(stage, Object.class)) {
+                    fabricMods.add(container.getProvider().getMetadata().getId());
+                }
+            } catch (Throwable ignored) {
+                // нет такого stage/сломанный мод - не повод падать
+            }
+        }
+
         long start = System.nanoTime();
         List<Found> found = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -85,7 +100,7 @@ public final class ModClassDiscovery {
         for (var mod : loader.getAllMods()) {
             var metadata = mod.getMetadata();
             String ownerId = metadata.getId();
-            if (SKIP_MODS.contains(ownerId)) {
+            if (SKIP_MODS.contains(ownerId) || fabricMods.contains(ownerId)) {
                 continue;
             }
             for (var root : mod.getRootPaths()) {
