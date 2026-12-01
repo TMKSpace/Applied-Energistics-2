@@ -65,12 +65,21 @@ public class ModContainer {
 
     /** Контейнер мода по id, если он уже построен (аналог `ModList.getModContainerById`). */
     public static Optional<ModContainer> find(String modId) {
+        ModContainer fallback = null;
         for (var container : CONTAINERS) {
-            if (container.getModId().equals(modId)) {
+            if (!container.getModId().equals(modId)) {
+                continue;
+            }
+            // Контейнеры-«держатели» из ModList исторически могли быть без шины;
+            // такой контейнер годится только как запасной вариант.
+            if (container.eventBus != null) {
                 return Optional.of(container);
             }
+            if (fallback == null) {
+                fallback = container;
+            }
         }
-        return Optional.empty();
+        return Optional.ofNullable(fallback);
     }
 
     public ModInfo getModInfo() {

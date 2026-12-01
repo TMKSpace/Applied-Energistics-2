@@ -29,7 +29,10 @@ public final class ModList {
                 var metadata = container.getMetadata();
                 var info = new ModInfo(metadata.getId(), metadata.getName(),
                         metadata.getVersion() == null ? "0" : metadata.getVersion().getFriendlyString());
-                byId.put(info.getModId(), new ModContainer(info, null));
+                // Шина обязана быть: эти контейнеры видны через ModContainer.find(), и на них
+                // опирается автоподписка @EventBusSubscriber у аддонов. Раньше здесь был
+                // null, из-за чего аддон получал контейнер без шины и падал с NPE.
+                byId.put(info.getModId(), new ModContainer(info, net.neoforged.neoforge.common.NeoForge.EVENT_BUS));
             }
         } catch (Throwable ignored) {
             // Нет лоадера - нет модов.

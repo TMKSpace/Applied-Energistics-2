@@ -48,7 +48,10 @@ public final class NfCompat {
 
     /** Контейнер для библиотек, которые на NeoForge были бы отдельными модами (GuideME). */
     public static ModContainer container(String modId, String name, String version) {
-        return new ModContainer(new ModInfo(modId, name, version), NeoForge.EVENT_BUS);
+        // Если контейнер этого мода уже создан (например, ModList-ом), берём его:
+        // два контейнера на один id ломают поиск ModContainer.find.
+        return ModContainer.find(modId)
+                .orElseGet(() -> new ModContainer(new ModInfo(modId, name, version), NeoForge.EVENT_BUS));
     }
 
     /**
