@@ -25,7 +25,6 @@ public final class NfCompatServer implements DedicatedServerModInitializer {
         // Автоподписка @EventBusSubscriber — как в NeoForge: сразу после конструктора
         // мода (FMLModContainer#constructMod -> AutomaticEventSubscriber.inject) и до
         // первых событий, которые постит runRegistrationPhases.
-        AutoEventSubscriber.install();
 
         // То, что на NeoForge делает загрузчик.
         NfCompat.runRegistrationPhases();

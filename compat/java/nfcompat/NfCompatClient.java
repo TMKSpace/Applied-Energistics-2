@@ -60,7 +60,6 @@ public final class NfCompatClient implements ClientModInitializer {
         //     AutomaticEventSubscriber.inject) и до первых событий. Тот же порядок здесь:
         //     статические хендлеры AE2 и аддонов (ae2wtlib, extendedae_plus) встают в
         //     шину до runRegistrationPhases. Без этого они не получают ни одного события.
-        AutoEventSubscriber.install();
 
         // 0b. Клиентские рантайм-события (тики, вход в мир, клавиши, рендереры,
         //    частицы, команды). На NeoForge их рассылает сам загрузчик; без них

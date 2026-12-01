@@ -78,19 +78,34 @@ public final class ModClassDiscovery {
             return;
         }
 
-        // Моды, у которых есть СВОИ Fabric-entrypoints, трогать нельзя: universal-jar
-        // (например Controlify) содержит и fabric-, и neoforge-бутстрап, и neoforge-ный
-        // помечен @Mod. Создав его на Fabric, мы заставляем мод использовать NeoForge-слой
-        // (Controlify так выставлял NeoforgePlatformMainImpl и падал на FMLPaths).
-        Set<String> fabricMods = new HashSet<>();
-        for (String stage : List.of("main", "client", "server")) {
+        // ОПТ-ИН. Автоматически создавать @Mod-классы чужих модов нельзя: universal-jar-ы
+        // (Controlify, trinkets_updated, pride, lambdynlights, cwb) содержат и Fabric-,
+        // и NeoForge-бутстрап, и NeoForge-ный помечен @Mod. Создав его на Fabric, мы
+        // заставляем мод переключиться на NeoForge-слой (Controlify так выставлял
+        // NeoforgePlatformMainImpl и падал на FMLPaths; у trinkets - свой neo-мод).
+        // Поэтому сканируем только моды, которые сами об этом попросили:
+        //   "custom": { "nfcompat": { "modClasses": true } }
+        // Это наши порты аддонов (Glodium, ExtendedAE) и всё, что мы явно поддержим.
+        Set<String> optedIn = new HashSet<>();
+        for (var mod : loader.getAllMods()) {
             try {
-                for (var container : loader.getEntrypointContainers(stage, Object.class)) {
-                    fabricMods.add(container.getProvider().getMetadata().getId());
+                var custom = mod.getMetadata().getCustomValue("nfcompat");
+                if (custom == null || custom.getType() != net.fabricmc.loader.api.metadata.CustomValue.CvType.OBJECT) {
+                    continue;
+                }
+                var flag = custom.getAsObject().get("modClasses");
+                if (flag != null && flag.getType() == net.fabricmc.loader.api.metadata.CustomValue.CvType.BOOLEAN
+                        && flag.getAsBoolean()) {
+                    optedIn.add(mod.getMetadata().getId());
                 }
             } catch (Throwable ignored) {
-                // нет такого stage/сломанный мод - не повод падать
+                // кривой custom-блок - просто не участвует
             }
+        }
+
+        if (optedIn.isEmpty()) {
+            LOG.debug("[nfcompat] @Mod-дискавери: ни один мод не попросил (custom.nfcompat.modClasses)");
+            return;
         }
 
         long start = System.nanoTime();
@@ -100,7 +115,7 @@ public final class ModClassDiscovery {
         for (var mod : loader.getAllMods()) {
             var metadata = mod.getMetadata();
             String ownerId = metadata.getId();
-            if (SKIP_MODS.contains(ownerId) || fabricMods.contains(ownerId)) {
+            if (SKIP_MODS.contains(ownerId) || !optedIn.contains(ownerId)) {
                 continue;
             }
             for (var root : mod.getRootPaths()) {
