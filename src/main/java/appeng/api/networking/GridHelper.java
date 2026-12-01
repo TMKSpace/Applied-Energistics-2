@@ -131,7 +131,16 @@ public final class GridHelper {
     @Nullable
     public static IInWorldGridNodeHost getNodeHost(Level level, BlockPos pos) {
 //#if FABRIC
-        return AECapabilities.IN_WORLD_GRID_NODE_HOST.getCapability(level, pos, null, null, null);
+        // Сначала capability (как на NeoForge), но если провайдер не зарегистрирован -
+        // проверяем сам блок-энтити. Это нужно аддонам: их типы блок-энтити регистрируются
+        // в своих RegisterEvent и в AE2-шный список implementors не попадают, хотя
+        // интерфейс реализуют (ExtendedAE: TileExDrive extends DriveBlockEntity).
+        var host = AECapabilities.IN_WORLD_GRID_NODE_HOST.getCapability(level, pos, null, null, null);
+        if (host != null) {
+            return host;
+        }
+        var blockEntity = level.getBlockEntity(pos);
+        return blockEntity instanceof IInWorldGridNodeHost inWorldHost ? inWorldHost : null;
         //#else
         return level.getCapability(AECapabilities.IN_WORLD_GRID_NODE_HOST, pos, null);
         //#endif
