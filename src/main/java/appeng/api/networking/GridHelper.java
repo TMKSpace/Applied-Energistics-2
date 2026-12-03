@@ -140,7 +140,14 @@ public final class GridHelper {
             return host;
         }
         var blockEntity = level.getBlockEntity(pos);
-        return blockEntity instanceof IInWorldGridNodeHost inWorldHost ? inWorldHost : null;
+        if (blockEntity instanceof IInWorldGridNodeHost inWorldHost) {
+            if (Boolean.getBoolean("nfcompat.debug")) {
+                org.apache.logging.log4j.LogManager.getLogger("nfcompat/grid")
+                        .info("[debug] grid host по instanceof: {} @ {}", blockEntity.getType(), pos);
+            }
+            return inWorldHost;
+        }
+        return null;
         //#else
         return level.getCapability(AECapabilities.IN_WORLD_GRID_NODE_HOST, pos, null);
         //#endif
